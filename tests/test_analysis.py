@@ -1,3 +1,4 @@
+# these tests check the measuring part on generated signals, so they run without the board
 import numpy as np
 import pytest
 
@@ -6,6 +7,7 @@ from host.analysis import pwm_metrics
 BUFFER_SIZE = 8192
 
 
+# makes a perfect square signal, like the one the Pico should give
 def square_wave(freq_hz, duty_pct, sample_rate, low=0.0, high=3.3):
     t = np.arange(BUFFER_SIZE) / sample_rate
     return np.where((t * freq_hz) % 1 < duty_pct / 100, high, low)
@@ -24,7 +26,7 @@ def test_ideal_signal(freq_hz, duty_pct):
 def test_noisy_signal():
     sample_rate = 1000 * BUFFER_SIZE / 20
     rng = np.random.default_rng(0)
-    signal = square_wave(1000, 30, sample_rate) + rng.normal(0, 0.05, BUFFER_SIZE)
+    signal = square_wave(1000, 30, sample_rate) + rng.normal(0, 0.05, BUFFER_SIZE)  # adds noise like on a real measurement
 
     freq, duty = pwm_metrics(signal, sample_rate)
 

@@ -2,6 +2,8 @@
 
 This project automatically tests firmware on a real board. A **Raspberry Pi Pico** runs firmware written in **C**, and **Python** tests check, with an **Analog Discovery**, that the signals it produces are correct.
 
+I made this project to learn how firmware is tested on real hardware. I tested it on a Raspberry Pi, with the Pico and the Analog Discovery connected to it over USB.
+
 ## Features
 
 - Firmware for the Raspberry Pi Pico, controlled with text commands over USB
