@@ -1,0 +1,43 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: pytest -m "not hil" -v
+
+  hil-tests:
+    needs: unit-tests
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the firmware
+        run: |
+          cmake -S firmware -B build
+          cmake --build build -j4
+
+      - name: Flash the Pico
+        run: |
+          picotool load -f -x build/hil_pico.uf2
+          sleep 3
+
+      - name: Run the hardware tests
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.txt -r requirements-hil.txt
+          pytest -m hil -v --junitxml=hil-report.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hil-report
+          path: hil-report.xml
